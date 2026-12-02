@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Calendrier de Noel de Papa</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Cinzel:wght@400;600&display=swap');
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #fff;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  background:
+    linear-gradient(180deg, #06152d 0%, #102c49 55%, #091d30 100%);
+  overflow-x: hidden;
+  padding: 35px 15px 60px;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 35%, #4c80a333, transparent 65%),
+    radial-gradient(ellipse at 50% 100%, #42b9a322, transparent 55%);
+  z-index: -1;
+}
+
+h1 {
+  font: bold clamp(42px, 8vw, 75px) 'Mountains of Christmas';
+  color: #ffe8ad;
+  text-shadow: 0 0 15px #f9d77c, 0 0 35px #dcae57;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  font-size: 13px;
+  line-height: 2;
+  color: #e4efff;
+  margin-bottom: 35px;
+}
+
+.subtitle span {
+  color: #ffdfa0;
+}
+
+.calendar {
+  max-width: 950px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.house {
+  height: 155px;
+  position: relative;
+  perspective: 1000px;
+}
+
+.door {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #e8ce91;
+  border-radius: 12px;
+  background:
+    linear-gradient(145deg, #315c70, #122e49);
+  box-shadow:
+    0 0 12px #9cdcff44,
+    inset 0 0 20px #b3e4ff22,
+    0 8px 18px #0007;
+  color: #ffe7b0;
+  cursor: pointer;
+  font: bold 48px 'Mountains of Christmas';
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s ease;
+  z-index: 3;
+}
+
+.door::before {
+  content: "✧";
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  font-size: 22px;
+  color: #fff1bd;
+}
+
+.door::after {
+  content: "✦";
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  font-size: 19px;
+  color: #f7d88e;
+}
+
+.door:hover:not(:disabled) {
+  box-shadow: 0 0 25px #ffe4a0aa;
+}
+
+.door:disabled {
+  cursor: not-allowed;
+  filter: brightness(.55);
+}
+
+.door.open {
+  transform: rotateY(-115deg);
+}
+
+.inside {
+  position: absolute;
+  inset: 0;
+  background: #dcecf2;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #ffe4a077;
+}
+
+.inside img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inside .star {
+  font-size: 48px;
+  color: #b48b44;
+}
+
+.house:nth-child(3n) .door {
+  background: linear-gradient(145deg,#345c55,#143c3c);
+}
+
+.house:nth-child(3n+1) .door {
+  background: linear-gradient(145deg,#536b89,#233b59);
+}
+
+.house:nth-child(3n+2) .door {
+  background: linear-gradient(145deg,#725b7d,#382c58);
+}
+
+.footer {
+  margin-top: 40px;
+  color: #f3dba7;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #020b19ed;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-content {
+  width: min(520px,100%);
+  background: linear-gradient(145deg,#193a52,#0d253e);
+  border: 1px solid #e8ce91;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 0 40px #d9b66b55;
+  animation: magic .6s ease;
+  position: relative;
+}
+
+.modal h2 {
+  font: bold 36px 'Mountains of Christmas';
+  color: #ffe6aa;
+}
+
+.modal img {
+  max-width: 100%;
+  max-height: 55vh;
+  border-radius: 12px;
+}
+
+.modal p { color: #e8d7af; }
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+@keyframes magic {
+  from { transform: scale(.65) rotate(-5deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* Flocons */
+.snow {
+  position: fixed;
+  top: -20px;
+  color: white;
+  pointer-events: none;
+  animation: fall linear infinite;
+  z-index: 10;
+  text-shadow: 0 0 8px white;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+/* Etoiles */
+.twinkle {
+  position: fixed;
+  color: #ffe8a6;
+  pointer-events: none;
+  animation: twinkle 2s infinite alternate;
+  z-index: -1;
+}
+
+@keyframes twinkle {
+  from { opacity: .2; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1.3); }
+}
+
+@media(max-width:600px) {
+  .calendar {
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+  }
+  .house { height: 125px; }
+  .door { font-size: 36px; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>✨ Noël féérique ✨</h1>
+
+<p class="subtitle">
+  Bienvenue dans le calendrier de Papa !<br>
+  <span>24 portes magiques t'attendent.</span><br>
+  Une surprise se cache derrière chaque porte !
+</p>
+
+<div class="calendar" id="calendar"></div>
+
+<p class="footer">
+  ❄ Que la magie de Noël illumine vos journées. Je pense à vous ❄<br>
+  ✨ Je vous aime ✨
+</p>
+
+<div class="modal" id="modal" onclick="closeOutside(event)">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle"></h2>
+    <img id="gifImage" src="" alt="Surprise magique">
+    <p>✨ Bonne journée ! Je vous aime !! ✨</p>
+  </div>
+</div>
+
+<script>
+
+// Année du calendrier
+const year = new Date().getFullYear();
+
+// PERSONNALISE TES 24 GIFS ICI
+const gifs = {};
+
+for (let day = 1; day <= 24; day++) {
+  gifs[day] = `GIFS/${day}.gif`;
+}
+
+const calendar = document.getElementById("calendar");
+const today = new Date();
+today.setHours(0,0,0,0);
+
+
+
+for(let day=1; day<=24; day++) {
+
+  const date = new Date(year,11,day);
+  const unlocked = date <= today;
+
+  const house = document.createElement("div");
+  house.className = "house";
+
+  const inside = document.createElement("div");
+  inside.className = "inside";
+  inside.innerHTML = `<span class="star">✧</span>`;
+
+  const door = document.createElement("button");
+  door.className = "door";
+  door.textContent = unlocked ? day : "🔒";
+  door.disabled = !unlocked;
+
+
+
+ if(unlocked) {
+  door.addEventListener("click", () => {
+    door.classList.add("open");
+
+    setTimeout(() => openGift(day), 650);
+  });
+}
+
+  house.append(inside,door);
+  calendar.appendChild(house);
+}
+
+function openGift(day) {
+  document.getElementById("modalTitle").textContent =
+    `✨ La surprise du ${day} décembre ✨`;
+
+  document.getElementById("gifImage").src = gifs[day];
+  document.getElementById("modal").style.display = "flex";
+}
+
+let currentDoor = null;
+
+function openGift(day) {
+  document.getElementById("modalTitle").textContent =
+    `✨ La surprise du ${day} décembre ✨`;
+
+  document.getElementById("gifImage").src = gifs[day];
+
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+  document.getElementById("gifImage").src = "";
+
+  // Refermer toutes les portes
+  document.querySelectorAll(".door").forEach(door => {
+    door.classList.remove("open");
+  });
+}
+
+function closeOutside(event) {
+  if (event.target.id === "modal") {
+    closeModal();
+  }
+}
+
+// Flocons de neige
+for(let i=0; i<45; i++) {
+  const snow = document.createElement("div");
+  snow.className = "snow";
+  snow.textContent = Math.random() > .5 ? "❄" : "✧";
+  snow.style.left = Math.random()*100+"vw";
+  snow.style.animationDuration = (5+Math.random()*12)+"s";
+  snow.style.animationDelay = Math.random()*10+"s";
+  snow.style.fontSize = (10+Math.random()*17)+"px";
+  document.body.appendChild(snow);
+}
+
+// Etoiles scintillantes
+for(let i=0; i<35; i++) {
+  const star = document.createElement("div");
+  star.className = "twinkle";
+  star.textContent = "✦";
+  star.style.left = Math.random()*100+"vw";
+  star.style.top = Math.random()*100+"vh";
+  star.style.animationDelay = Math.random()*3+"s";
+  document.body.appendChild(star);
+}
+
+</script>
+</body>
+</html>
